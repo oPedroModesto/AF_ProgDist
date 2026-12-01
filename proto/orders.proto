@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package orderflow.orders;
+
+service OrdersService {
+  rpc ListProducts (Empty) returns (ProductListResponse);
+  rpc CreateOrder (CreateOrderRequest) returns (OrderResponse);
+  rpc ListOrders (ListOrdersRequest) returns (OrderListResponse);
+  rpc GetOrder (GetOrderRequest) returns (OrderResponse);
+  rpc HealthCheck (Empty) returns (HealthResponse);
+}
+
+message Empty {}
+
+message Product {
+  int32 id = 1;
+  string sku = 2;
+  string name = 3;
+  string description = 4;
+  double price = 5;
+  int32 stock = 6;
+}
+
+message ProductListResponse {
+  repeated Product products = 1;
+}
+
+message OrderItemInput {
+  int32 product_id = 1;
+  int32 quantity = 2;
+}
+
+message CreateOrderRequest {
+  int32 user_id = 1;
+  string user_email = 2;
+  string payment_method = 3;
+  repeated OrderItemInput items = 4;
+}
+
+message OrderItem {
+  int32 product_id = 1;
+  string product_name = 2;
+  int32 quantity = 3;
+  double unit_price = 4;
+}
+
+message Order {
+  int32 id = 1;
+  int32 user_id = 2;
+  string user_email = 3;
+  string status = 4;
+  double total_amount = 5;
+  string payment_method = 6;
+  string processed_by = 7;
+  string notes = 8;
+  string created_at = 9;
+  string updated_at = 10;
+  repeated OrderItem items = 11;
+}
+
+message OrderResponse {
+  bool success = 1;
+  string message = 2;
+  Order order = 3;
+}
+
+message ListOrdersRequest {
+  int32 user_id = 1;
+  bool include_all = 2;
+}
+
+message OrderListResponse {
+  repeated Order orders = 1;
+}
+
+message GetOrderRequest {
+  int32 order_id = 1;
+}
+
+message HealthResponse {
+  string service = 1;
+  string status = 2;
+  string node_id = 3;
+}

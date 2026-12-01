@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrderFlow Distributed — Painel Multi-Tier</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>OrderFlow Distributed</h1>
+        <p>Arquitetura Multi-Tier • FastAPI Gateway + gRPC + ZeroMQ Workers</p>
+      </div>
+    </div>
+    <div id="health-bar" class="health-bar"></div>
+    <div id="user-pill" class="user-pill hidden">
+      <span id="user-label"></span>
+      <button id="logout-btn" class="btn-ghost">Sair</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Painel de Autenticação -->
+    <section id="auth-section" class="card auth-card">
+      <div class="tabs">
+        <button id="tab-login" class="tab active">Entrar</button>
+        <button id="tab-register" class="tab">Criar Conta</button>
+      </div>
+
+      <form id="login-form" class="form">
+        <label>E-mail
+          <input type="email" id="login-email" required placeholder="demo@orderflow.dev" />
+        </label>
+        <label>Senha
+          <input type="password" id="login-password" required placeholder="••••••" />
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Autenticar via gRPC</button>
+          <button type="button" id="demo-fill-btn" class="btn-secondary">Preencher Demo</button>
+        </div>
+      </form>
+
+      <form id="register-form" class="form hidden">
+        <label>Nome completo
+          <input type="text" id="reg-name" required placeholder="Ana Silva" />
+        </label>
+        <label>E-mail
+          <input type="email" id="reg-email" required placeholder="ana@orderflow.dev" />
+        </label>
+        <label>Senha
+          <input type="password" id="reg-password" required minlength="4" placeholder="Mínimo 4 caracteres" />
+        </label>
+        <button type="submit" class="btn-primary">Cadastrar via gRPC</button>
+      </form>
+
+      <p id="auth-msg" class="feedback"></p>
+    </section>
+
+    <!-- Painel Principal -->
+    <section id="app-section" class="grid hidden">
+      <!-- Catálogo e Novo Pedido -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Catálogo de Produtos <span class="badge">gRPC → OrdersService</span></h2>
+          <button id="refresh-products-btn" class="btn-ghost">Atualizar</button>
+        </div>
+        <div id="products-list" class="products-grid"></div>
+
+        <div class="cart-box">
+          <h3>Resumo do Pedido</h3>
+          <div id="cart-items" class="cart-items">Nenhum item selecionado.</div>
+          <div class="cart-controls">
+            <label>Método de Pagamento
+              <select id="payment-method">
+                <option value="PIX">PIX (Aprovação automática)</option>
+                <option value="CREDIT_CARD">Cartão de Crédito (Aprovação automática)</option>
+                <option value="BOLETO">Boleto Bancário (Aprovação automática)</option>
+                <option value="CARD_DECLINED">Cartão Recusado (Testar estorno/Saga)</option>
+              </select>
+            </label>
+            <div class="cart-total">
+              Total: <strong id="cart-total">R$ 0,00</strong>
+            </div>
+            <button id="submit-order-btn" class="btn-primary" disabled>Enviar Pedido Distribuído</button>
+          </div>
+          <p id="order-msg" class="feedback"></p>
+        </div>
+      </div>
+
+      <!-- Pedidos e Trilha de Eventos ZMQ -->
+      <div class="stack">
+        <div class="card">
+          <div class="card-header">
+            <h2>Pedidos & Processamento Assíncrono <span class="badge">ZMQ Task Queue</span></h2>
+            <span class="muted">Atualização automática</span>
+          </div>
+          <div id="orders-list" class="orders-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Barramento de Eventos & Auditoria <span class="badge">ZMQ PUB/SUB</span></h2>
+            <span class="muted">Notification Worker</span>
+          </div>
+          <div id="events-list" class="events-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
